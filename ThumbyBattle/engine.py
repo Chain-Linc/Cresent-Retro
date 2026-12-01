@@ -24,6 +24,9 @@ class Rect:
         self.w = w
         self.h = h
 
+    def copy(self):
+        return Rect(self.x, self.y, self.w, self.h)
+
     # some boiler plate for varibles
     # 2nd degree varibles use 1st degree varibles
     # some useful dual pairs
@@ -200,7 +203,7 @@ class Screen(Surface):
         display.update()
 
     def blit(self, blitSurface, x=0, y=0):
-        print("Pixel(0,0):", blitSurface.surface.pixel(0, 0), "Key:", TRANSPARENT)
+        # print("Pixel(0,0):", blitSurface.surface.pixel(0, 0), "Key:", TRANSPARENT)
         self.surface.blit(blitSurface.surface, x, y, TRANSPARENT)
 
 class Sprite:
@@ -215,7 +218,7 @@ class Sprite:
         return self._frame
     @frame.setter
     def frame(self, new):
-        self._frame = new // len(self.surfaces)
+        self._frame = new % len(self.surfaces)
         self.surface = self.surfaces[self._frame]
 
     def blit(self, surface, x=0, y=0):

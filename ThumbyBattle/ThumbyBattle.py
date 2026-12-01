@@ -12,7 +12,10 @@ print("LOADED: Engine Imported")
 from sprites import *
 print("LOADED: Sprites Imported")
 
+t = 0
+
 GROUND_COLOR = 3
+TRANSPARENT_COLOR = 4
 
 class TankPhysics:
     def __init__(self, position, wheelSize, offsetsA, offsetsB, rotations):
@@ -34,13 +37,15 @@ class TankPhysics:
         self.currentRotations = 2
 
     def isCollision(self, position, terrain):
-        exclude = ((-self.wheelSize, self.wheelSize), (self.wheelSize, -self.wheelSize), (-self.wheelSize, self.wheelSize), (self.wheelSize, self.wheelSize))
-        for x in range(-self.wheelSize, self.wheelSize+1):
-            for y in range(-self.wheelSize, self.wheelSize+1):
-                if (x, y) in exclude: pass
-                print(position)
-                if terrain.surface.pixel(round(position[0] + x), round(position[1] + y)) == GROUND_COLOR:
-                    return True
+        # checkCollide = ((position[0]-2, position[1]+4), (position[0]-1, position[1]+5), (position[0], position[1]+5), (position[0]+1, position[1]+4))
+        checkCollide = ((position[0]-2, position[1]), (position[0]-1, position[1]+1), (position[0], position[1]+1), (position[0]+1, position[1]))
+        print(len(checkCollide))
+        for x, y in checkCollide:
+            #print(self.position)
+            check = (round(x), round(y))
+            if terrain.surface.pixel(*check) == GROUND_COLOR:
+                return True  
+            frontSurface.surface.pixel(*check, 2)
         return False
         
     def step(self, terrain):
@@ -48,38 +53,67 @@ class TankPhysics:
         if collide:
             self.position[1] -= 1
         else:
-            adjustedPosition = self.position.copy()
-            adjustedPosition[1] += 1
-            collide = self.isCollision(self.position, terrain)
+            collide = self.isCollision((self.position[0], self.position[1]+1), terrain)
             if not collide:
                 self.position[1] += 1
 
         return self.position
 
+inputKeyLast = [0, 0, 0, 0, 0, 0]
+buttonsLetter = ("A", "B", "U", "D", "L", "R")
+buttons = (thumby.buttonA, thumby.buttonB, thumby.buttonU, thumby.buttonD, thumby.buttonL, thumby.buttonR)
+
+
+def inputKeyRate(key, rate):
+    if key in buttonsLetter:
+        buttonIndex = buttonsLetter.index(key)
+        button = buttons[buttonIndex]
+        if button.pressed():
+            if inputKeyLast[buttonIndex]+rate < t:
+                inputKeyLast[buttonIndex] = t
+                return True
+
+    return False
+
 #surface.fill(2)
 #print(buffer)
 
 
-
 screen = engine.Screen()
 
-terrain = engine.Surface(40, 72)
+terrain = engine.Surface(72, 40)
 terrain.surface.fill_rect(0, 20, 72, 20, GROUND_COLOR)
 
-tankRect = tank_1.rect
-tankRect.pos = (10, 10)
+frontSurface = engine.Surface(72, 40)
+
+tankRect = tank_1.rect.copy()
+tankRect.pos = (0, 0)
+print(tankRect.center)
 tankCollider = TankPhysics(tankRect.center, 2, None, None, None)
 
 thumby.audio.playBlocking(1000, 100)
 thumby.audio.playBlocking(1500, 100)
 thumby.audio.playBlocking(2000, 100)
+
 while True:
-    t0 = time.ticks_ms()   # Get time (ms)
+    t = time.ticks_ms()   # Get time (ms)
+
+    frontSurface.surface.fill(TRANSPARENT_COLOR)
+    print(tankCollider.position)
+    if inputKeyRate("R", 100):
+        tankCollider.position[0] += 1
+        tank.frame += 1
+    if inputKeyRate("L", 100):
+        tankCollider.position[0] -= 1
+        tank.frame -= 1
 
     screen.blit(terrain)
 
     tankCollider.step(terrain)
     tankRect.center = tankCollider.position
-    screen.blit(tank_1, round(tankCollider.position[0]), round(tankCollider.position[1]))
+
+    screen.blit(tank.surface, round(tankRect.x), round(tankRect.y))
+
+    screen.blit(frontSurface, 0, 0)
 
     screen.update()

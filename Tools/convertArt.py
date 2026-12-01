@@ -50,7 +50,7 @@ def pixels2Bytearray(pixels):
     retBytearray = "["
     for byte in bytes:
         retBytearray += str(byte) + ","
-    retBytearray = retBytearray[:-2] + "]"
+    retBytearray = retBytearray[:-1] + "]"
 
     return retBytearray
 
@@ -133,7 +133,7 @@ for i, filePathSet in enumerate(saveFileList):
 
 
 print("All varibles written")
-
+ 
 with open(SPRITS_FILEPATH, "w") as f:
     f.write(fileText)
 
