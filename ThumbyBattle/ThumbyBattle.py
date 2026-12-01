@@ -1,7 +1,9 @@
 print("FILE: Starting ThumbyBattle.py")
 print("LOADED: ThumbyBattle.py Started")
+import random
+import math
 import time
-print("LOADED: Time Imported")
+print("LOADED: Time, Math, Random Imported")
 import thumby
 print("LOADED: Thumby Imported")
 import sys
@@ -59,6 +61,34 @@ class TankPhysics:
 
         return self.position
 
+
+def terrainGenerator(width, height, smoothSteps, smoothAmount):
+    points = []
+    
+    for i in range(0, width):
+        points.append(random.randint(0, height-1))
+
+    for i in range(0, smoothSteps):
+        newPoints = []
+        for j in range(0, width):
+            points2Smooth = []
+            if j-smoothAmount < 0:
+                points2Smooth = points[0:j+smoothAmount]
+            elif j+smoothAmount > width:
+                points2Smooth = points[j-smoothAmount:width]
+            else:
+                points2Smooth = points[j-smoothAmount:j+smoothAmount]
+
+            newPoints.append(sum(points2Smooth)/len(points2Smooth))
+            
+        points = newPoints.copy()
+
+    terrainSurface = engine.Surface(width, height)
+    for x, h in enumerate(points):
+        terrainSurface.surface.vline(x, round(h), height-round(h), GROUND_COLOR)
+
+    return terrainSurface
+
 inputKeyLast = [0, 0, 0, 0, 0, 0]
 buttonsLetter = ("A", "B", "U", "D", "L", "R")
 buttons = (thumby.buttonA, thumby.buttonB, thumby.buttonU, thumby.buttonD, thumby.buttonL, thumby.buttonR)
@@ -81,8 +111,9 @@ def inputKeyRate(key, rate):
 
 screen = engine.Screen()
 
-terrain = engine.Surface(72, 40)
-terrain.surface.fill_rect(0, 20, 72, 20, GROUND_COLOR)
+terrainSmoothSteps = 2
+terrainSmoothAmount = 4
+terrain = terrainGenerator(72, 40, terrainSmoothSteps, terrainSmoothAmount)
 
 frontSurface = engine.Surface(72, 40)
 
@@ -106,6 +137,13 @@ while True:
     if inputKeyRate("L", 100):
         tankCollider.position[0] -= 1
         tank.frame -= 1
+
+    if inputKeyRate("U", 100):
+        terrainSmoothSteps += 1
+        terrain = terrainGenerator(72, 40, terrainSmoothSteps, terrainSmoothAmount)
+    if inputKeyRate("D", 100):
+        terrainSmoothSteps -= 1
+        terrain = terrainGenerator(72, 40, terrainSmoothSteps, terrainSmoothAmount)
 
     screen.blit(terrain)
 
